@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cupo Pay — Prototipo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-950:#0B1220;
+    --navy-900:#0F1B2D;
+    --navy-800:#16263D;
+    --navy-700:#1E3350;
+    --gold-500:#D4A24C;
+    --gold-400:#E4BB70;
+    --mint-500:#6FCF97;
+    --coral-500:#E1694B;
+    --ink-050:#F5F1E8;
+    --ink-300:#B9C2D0;
+    --ink-500:#8B99AE;
+    --radius:18px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(ellipse at 20% -10%, #1a2c47 0%, transparent 55%),
+      radial-gradient(ellipse at 90% 110%, #17233a 0%, transparent 45%),
+      var(--navy-950);
+    min-height:100vh;
+    font-family:'Inter', sans-serif;
+    color:var(--ink-050);
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    gap:36px;
+    flex-wrap:wrap;
+    padding:40px 20px;
+  }
+
+  /* ---------- layout wrapper ---------- */
+  .stage{
+    display:flex;
+    gap:40px;
+    align-items:flex-start;
+    flex-wrap:wrap;
+    justify-content:center;
+  }
+
+  /* ---------- phone frame ---------- */
+  .phone-wrap{ position:relative; }
+  .phone-label{
+    text-align:center;
+    font-family:'Space Grotesk', sans-serif;
+    font-size:13px;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--ink-500);
+    margin-bottom:14px;
+  }
+  .phone{
+    width:375px;
+    height:760px;
+    background:linear-gradient(180deg,#0d1728,#0a1120);
+    border-radius:44px;
+    padding:14px;
+    box-shadow:
+      0 0 0 2px #1c2c46,
+      0 40px 80px -30px rgba(0,0,0,.8),
+      0 0 60px -20px rgba(212,162,76,.15);
+    position:relative;
+  }
+  .phone::before{
+    content:'';
+    position:absolute;
+    top:14px; left:50%; transform:translateX(-50%);
+    width:120px; height:26px;
+    background:#0a1120;
+    border-radius:0 0 16px 16px;
+    z-index:5;
+  }
+  .screen{
+    width:100%; height:100%;
+    background:var(--navy-900);
+    border-radius:32px;
+    overflow:hidden;
+    position:relative;
+    display:flex;
+    flex-direction:column;
+  }
+  .screen-inner{
+    flex:1;
+    overflow-y:auto;
+    padding:52px 22px 24px;
+    animation:fadeSlide .38s ease;
+  }
+  .screen-inner::-webkit-scrollbar{display:none;}
+  @keyframes fadeSlide{
+    from{opacity:0; transform:translateY(10px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ---------- typography ---------- */
+  h1,h2,h3{ font-family:'Space Grotesk', sans-serif; margin:0; font-weight:600; }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:.12em;
+    text-transform:uppercase;
+    color:var(--gold-400);
+    margin:0 0 6px;
+  }
+  .mono{ font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- home screen ---------- */
+  .greeting{ font-size:22px; color:var(--ink-050); }
+  .cupo-card{
+    margin-top:22px;
+    background:linear-gradient(135deg,#1c2f4d,#101c30);
+    border:1px solid #24395a;
+    border-radius:20px;
+    padding:22px;
+    position:relative;
+    overflow:hidden;
+  }
+  .cupo-card::after{
+    content:'';
+    position:absolute; right:-30px; top:-30px;
+    width:140px; height:140px;
+    background:radial-gradient(circle, rgba(212,162,76,.18), transparent 70%);
+  }
+  .cupo-label{ font-size:12px; color:var(--ink-300); }
+  .cupo-amount{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:32px; font-weight:600;
+    color:var(--gold-400);
+    margin:6px 0 2px;
+  }
+  .cupo-bar{
+    height:6px; background:#0c1626; border-radius:4px; margin-top:14px; overflow:hidden;
+  }
+  .cupo-bar-fill{
+    height:100%; background:linear-gradient(90deg,var(--gold-500),var(--gold-400));
+    border-radius:4px; transition:width .5s ease;
+  }
+  .cupo-sub{ font-size:11px; color:var(--ink-500); margin-top:8px; }
+
+  .pay-cta{
+    margin-top:20px;
+    width:100%;
+    padding:16px;
+    border:none;
+    border-radius:14px;
+    background:var(--gold-500);
+    color:var(--navy-950);
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:15px;
+    cursor:pointer;
+    transition:transform .15s ease, background .15s ease;
+  }
+  .pay-cta:hover{ background:var(--gold-400); transform:translateY(-1px); }
+  .pay-cta:active{ transform:translateY(0); }
+
+  .section-title{
+    font-size:13px; color:var(--ink-300);
+    margin:28px 0 12px;
+    display:flex; justify-content:space-between; align-items:center;
+  }
+  .log-link{
+    width:36px; height:36px; border-radius:10px;
+    background:var(--navy-800); border:1px solid #24395a;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px; cursor:pointer; flex-shrink:0;
+  }
+  .see-log{
+    font-size:11px; color:var(--gold-400); cursor:pointer; font-family:'IBM Plex Mono', monospace;
+  }
+  .movement{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 0; border-bottom:1px solid #1c2b44;
+  }
+  .movement:last-child{ border-bottom:none; }
+  .mv-left{ display:flex; gap:12px; align-items:center; }
+  .mv-icon{
+    width:36px; height:36px; border-radius:10px;
+    background:#1c2f4d;
+    display:flex; align-items:center; justify-content:center;
+    font-size:15px;
+  }
+  .mv-name{ font-size:13px; color:var(--ink-050); }
+  .mv-date{ font-size:11px; color:var(--ink-500); }
+  .mv-amount{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--coral-500); }
+  .mv-amount.positive{ color:var(--mint-500); }
+
+  /* ---------- method grid ---------- */
+  .back-row{ display:flex; align-items:center; gap:10px; margin-bottom:18px; cursor:pointer; }
+  .back-row .arrow{ font-size:16px; color:var(--ink-300); }
+  .back-row span.txt{ font-size:13px; color:var(--ink-300); }
+
+  .method-grid{
+    display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:18px;
+  }
+  .method-card{
+    background:var(--navy-800);
+    border:1px solid #24395a;
+    border-radius:16px;
+    padding:18px 14px;
+    cursor:pointer;
+    transition:border-color .15s ease, transform .15s ease;
+  }
+  .method-card:hover{ border-color:var(--gold-500); transform:translateY(-2px); }
+  .method-icon{ font-size:26px; margin-bottom:10px; display:block; }
+  .method-name{ font-family:'Space Grotesk', sans-serif; font-size:14px; font-weight:600; }
+  .method-desc{ font-size:11px; color:var(--ink-500); margin-top:4px; }
+
+  /* ---------- QR scan ---------- */
+  .scan-box{
+    margin-top:24px;
+    aspect-ratio:1/1;
+    border-radius:20px;
+    background:#0a1220;
+    border:1px solid #24395a;
+    position:relative;
+    overflow:hidden;
+    display:flex; align-items:center; justify-content:center;
+  }
+  .scan-grid{
+    width:78%; height:78%;
+    border:2px solid var(--gold-500);
+    border-radius:14px;
+    position:relative;
+  }
+  .scan-corner{ position:absolute; width:22px; height:22px; border-color:var(--gold-400); }
+  .scan-corner.tl{ top:-2px; left:-2px; border-top:3px solid; border-left:3px solid; }
+  .scan-corner.tr{ top:-2px; right:-2px; border-top:3px solid; border-right:3px solid; }
+  .scan-corner.bl{ bottom:-2px; left:-2px; border-bottom:3px solid; border-left:3px solid; }
+  .scan-corner.br{ bottom:-2px; right:-2px; border-bottom:3px solid; border-right:3px solid; }
+  .scan-line{
+    position:absolute; left:6%; width:88%; height:2px;
+    background:linear-gradient(90deg, transparent, var(--mint-500), transparent);
+    animation:scanmove 1.8s ease-in-out infinite;
+  }
+  @keyframes scanmove{
+    0%,100%{ top:8%; }
+    50%{ top:88%; }
+  }
+
+  /* ---------- NFC ---------- */
+  .nfc-zone{
+    margin-top:34px; display:flex; flex-direction:column; align-items:center; gap:26px;
+  }
+  .nfc-rings{ position:relative; width:160px; height:160px; display:flex; align-items:center; justify-content:center; }
+  .ring{
+    position:absolute; border-radius:50%; border:2px solid var(--gold-500); opacity:0;
+    animation:ringpulse 2.2s ease-out infinite;
+  }
+  .ring:nth-child(2){ animation-delay:.7s; }
+  .ring:nth-child(3){ animation-delay:1.4s; }
+  @keyframes ringpulse{
+    0%{ width:50px; height:50px; opacity:.9; }
+    100%{ width:160px; height:160px; opacity:0; }
+  }
+  .nfc-core{
+    width:70px; height:70px; border-radius:50%;
+    background:linear-gradient(135deg,var(--gold-500),var(--gold-400));
+    display:flex; align-items:center; justify-content:center;
+    font-size:28px; z-index:2;
+  }
+
+  /* ---------- wallet ---------- */
+  .wallet-item{
+    display:flex; align-items:center; gap:14px;
+    padding:16px; margin-top:12px;
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px;
+    cursor:pointer; transition:border-color .15s ease;
+  }
+  .wallet-item.selected, .wallet-item:hover{ border-color:var(--gold-500); }
+  .wallet-logo{
+    width:40px; height:40px; border-radius:10px;
+    display:flex; align-items:center; justify-content:center; font-size:18px;
+  }
+  .wallet-name{ font-size:14px; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .wallet-sub{ font-size:11px; color:var(--ink-500); }
+
+  /* ---------- code entry ---------- */
+  .code-display{
+    display:flex; gap:10px; justify-content:center; margin:26px 0;
+  }
+  .code-digit{
+    width:38px; height:48px; border-radius:10px;
+    background:var(--navy-800); border:1px solid #24395a;
+    display:flex; align-items:center; justify-content:center;
+    font-family:'IBM Plex Mono', monospace; font-size:20px;
+  }
+  .code-digit.filled{ border-color:var(--gold-500); color:var(--gold-400); }
+  .keypad{ display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-top:8px; }
+  .key{
+    padding:16px 0; text-align:center; border-radius:12px;
+    background:var(--navy-800); border:1px solid #24395a;
+    font-family:'Space Grotesk', sans-serif; font-size:16px; cursor:pointer;
+    transition:background .12s ease;
+  }
+  .key:hover{ background:#1c2f4d; }
+  .key.action{ color:var(--gold-400); font-size:13px; }
+
+  /* ---------- confirm ---------- */
+  .merchant-card{
+    margin-top:20px; background:var(--navy-800); border:1px solid #24395a; border-radius:16px; padding:20px;
+  }
+  .merchant-name{ font-size:16px; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .merchant-cat{ font-size:11px; color:var(--ink-500); margin-top:2px; }
+  .amount-input-wrap{ margin-top:22px; text-align:center; }
+  .amount-input{
+    width:100%; background:transparent; border:none; outline:none;
+    font-family:'IBM Plex Mono', monospace; font-size:38px; color:var(--ink-050);
+    text-align:center;
+  }
+  .amount-label{ font-size:11px; color:var(--ink-500); text-align:center; }
+  .use-cupo{
+    margin-top:22px; display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:14px 16px;
+  }
+
+  /* ---------- success ---------- */
+  .success-wrap{ display:flex; flex-direction:column; align-items:center; text-align:center; margin-top:40px; }
+  .check-circle{
+    width:84px; height:84px; border-radius:50%;
+    background:radial-gradient(circle, rgba(111,207,151,.18), transparent 70%);
+    display:flex; align-items:center; justify-content:center; margin-bottom:20px;
+  }
+  .check-inner{
+    width:64px; height:64px; border-radius:50%; background:var(--mint-500);
+    display:flex; align-items:center; justify-content:center; font-size:28px; color:var(--navy-950);
+    animation:pop .4s ease;
+  }
+  @keyframes pop{ 0%{ transform:scale(0);} 70%{ transform:scale(1.15);} 100%{ transform:scale(1);} }
+  .success-amount{ font-family:'IBM Plex Mono', monospace; font-size:30px; color:var(--ink-050); margin-top:4px; }
+  .success-detail{ font-size:12px; color:var(--ink-500); margin-top:6px; }
+  .receipt{
+    width:100%; margin-top:26px; background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:16px;
+    text-align:left; font-size:12px;
+  }
+  .receipt-row{ display:flex; justify-content:space-between; padding:6px 0; color:var(--ink-300); }
+  .receipt-row span:last-child{ color:var(--ink-050); font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- feedback ---------- */
+  .stars{ display:flex; gap:8px; justify-content:center; margin:18px 0 26px; }
+  .star{ font-size:30px; cursor:pointer; color:#2a3a58; transition:color .12s ease; }
+  .star.active{ color:var(--gold-400); }
+  .slider-wrap{ margin-top:10px; }
+  .slider-wrap input[type=range]{ width:100%; accent-color:var(--gold-500); }
+  .slider-labels{ display:flex; justify-content:space-between; font-size:10px; color:var(--ink-500); }
+
+  /* ---------- interaction log screen ---------- */
+  .log-summary{
+    display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:18px;
+  }
+  .log-stat{
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:14px;
+  }
+  .log-stat .val{ font-family:'IBM Plex Mono', monospace; font-size:20px; color:var(--gold-400); }
+  .log-stat .lbl{ font-size:10.5px; color:var(--ink-500); margin-top:4px; }
+  .log-empty{
+    margin-top:30px; text-align:center; color:var(--ink-500); font-size:12.5px; line-height:1.6;
+  }
+  .log-record{
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px;
+    padding:14px 16px; margin-top:12px;
+  }
+  .log-record-top{ display:flex; justify-content:space-between; align-items:center; }
+  .log-record-name{ font-size:13px; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .log-record-meta{ font-size:10.5px; color:var(--ink-500); margin-top:2px; }
+  .log-record-amount{ font-family:'IBM Plex Mono', monospace; font-size:13px; color:var(--ink-050); }
+  .log-record-bottom{
+    display:flex; justify-content:space-between; align-items:center;
+    margin-top:10px; padding-top:10px; border-top:1px solid #1c2b44;
+  }
+  .log-stars{ color:var(--gold-400); font-size:12px; letter-spacing:1px; }
+  .log-ease{ font-size:10.5px; color:var(--ink-500); font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- bottom tab bar ---------- */
+  .tabbar{
+    flex-shrink:0;
+    display:flex; justify-content:space-around; align-items:center;
+    padding:9px 4px 12px;
+    background:var(--navy-900);
+    border-top:1px solid #1c2b44;
+    position:relative; z-index:6;
+  }
+  .tab-btn{
+    display:flex; flex-direction:column; align-items:center; gap:3px;
+    flex:1; cursor:pointer; color:var(--ink-500);
+    padding:4px 2px; border-radius:10px; transition:color .15s ease;
+  }
+  .tab-icon{ font-size:17px; line-height:1; }
+  .tab-lbl{ font-size:9px; font-family:'Space Grotesk', sans-serif; }
+  .tab-btn.active{ color:var(--gold-400); }
+
+  /* ---------- split payment ---------- */
+  .split-row{
+    margin-top:16px; display:flex; align-items:center; justify-content:space-between;
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:14px 16px;
+  }
+  .split-row .lbl{ font-size:13px; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .split-row .sub{ font-size:11px; color:var(--ink-500); margin-top:2px; }
+  .toggle{ width:42px; height:24px; border-radius:20px; background:#2a3d5c; position:relative; cursor:pointer; transition:background .2s ease; flex-shrink:0; }
+  .toggle.on{ background:var(--gold-500); }
+  .toggle::after{
+    content:''; position:absolute; width:18px; height:18px; border-radius:50%;
+    background:var(--navy-950); top:3px; left:3px; transition:.2s ease;
+  }
+  .toggle.on::after{ left:21px; }
+  .split-fields{ margin-top:12px; }
+  .split-field{
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:12px 16px; margin-top:10px;
+  }
+  .split-field .f-lbl{ font-size:10.5px; color:var(--ink-500); text-transform:uppercase; letter-spacing:.06em; }
+  .split-field input{
+    width:100%; background:transparent; border:none; outline:none; margin-top:4px;
+    font-family:'IBM Plex Mono', monospace; font-size:18px; color:var(--gold-400);
+  }
+  .split-field .readonly-amt{ font-family:'IBM Plex Mono', monospace; font-size:18px; color:var(--ink-300); margin-top:4px; }
+  .split-hint{ font-size:10.5px; color:var(--ink-500); margin-top:8px; line-height:1.5; }
+
+  /* ---------- AI assistant ---------- */
+  .chat-msg{ display:flex; margin-top:12px; }
+  .chat-msg.user{ justify-content:flex-end; }
+  .bubble{
+    max-width:78%; padding:10px 13px; border-radius:14px; font-size:12.5px; line-height:1.5;
+  }
+  .chat-msg.agent .bubble{ background:var(--navy-800); border:1px solid #24395a; border-bottom-left-radius:4px; }
+  .chat-msg.user .bubble{ background:var(--gold-500); color:var(--navy-950); border-bottom-right-radius:4px; }
+  .chips{ display:flex; flex-wrap:wrap; gap:8px; margin-top:16px; }
+  .chip{
+    font-size:11px; padding:8px 12px; border-radius:20px;
+    background:var(--navy-800); border:1px solid #24395a; color:var(--ink-300);
+    cursor:pointer; transition:border-color .15s ease;
+  }
+  .chip:hover{ border-color:var(--gold-500); color:var(--ink-050); }
+  .chat-input-row{
+    display:flex; gap:8px; margin-top:18px; position:sticky; bottom:0;
+    background:var(--navy-900); padding-top:6px;
+  }
+  .chat-input-row input{
+    flex:1; background:var(--navy-800); border:1px solid #24395a; border-radius:20px;
+    padding:11px 16px; color:var(--ink-050); font-size:12.5px; outline:none;
+  }
+  .chat-send{
+    width:40px; height:40px; border-radius:50%; background:var(--gold-500); color:var(--navy-950);
+    display:flex; align-items:center; justify-content:center; cursor:pointer; flex-shrink:0; font-size:15px;
+  }
+
+  /* ---------- pagar cupo (repayment) ---------- */
+  .saldo-card{
+    margin-top:20px; background:linear-gradient(135deg,#1c2f4d,#101c30); border:1px solid #24395a;
+    border-radius:20px; padding:22px; text-align:center;
+  }
+  .saldo-amount{ font-family:'IBM Plex Mono', monospace; font-size:30px; color:var(--coral-500); margin-top:6px; }
+  .saldo-due{ font-size:11px; color:var(--ink-500); margin-top:8px; }
+  .quick-chips{ display:flex; gap:8px; margin-top:16px; }
+  .quick-chip{
+    flex:1; text-align:center; padding:9px 0; border-radius:12px; font-size:11.5px;
+    background:var(--navy-800); border:1px solid #24395a; cursor:pointer; color:var(--ink-300);
+  }
+  .quick-chip:hover{ border-color:var(--gold-500); }
+  .source-row{
+    margin-top:20px; display:flex; align-items:center; gap:12px;
+    background:var(--navy-800); border:1px solid #24395a; border-radius:14px; padding:14px 16px;
+  }
+
+  /* ---------- map / georeference ---------- */
+  .map-box{
+    margin-top:18px; height:260px; border-radius:20px; position:relative; overflow:hidden;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 38px, rgba(255,255,255,.035) 38px, rgba(255,255,255,.035) 40px),
+      repeating-linear-gradient(90deg, transparent, transparent 38px, rgba(255,255,255,.035) 38px, rgba(255,255,255,.035) 40px),
+      #101c30;
+    border:1px solid #24395a;
+  }
+  .me-dot{
+    position:absolute; width:14px; height:14px; border-radius:50%; background:var(--mint-500);
+    top:52%; left:48%; transform:translate(-50%,-50%); box-shadow:0 0 0 6px rgba(111,207,151,.2);
+  }
+  .me-dot::after{
+    content:''; position:absolute; inset:-10px; border-radius:50%; border:1.5px solid rgba(111,207,151,.5);
+    animation:ringpulse 2.4s ease-out infinite;
+  }
+  .pin{
+    position:absolute; transform:translate(-50%,-100%); cursor:pointer;
+    width:26px; height:26px; border-radius:50% 50% 50% 0; background:var(--gold-500);
+    display:flex; align-items:center; justify-content:center; font-size:12px; rotate:-45deg;
+    box-shadow:0 4px 10px -2px rgba(0,0,0,.5); transition:transform .15s ease;
+  }
+  .pin span{ rotate:45deg; }
+  .pin.active{ background:var(--mint-500); transform:translate(-50%,-100%) scale(1.15); }
+  .pin:hover{ transform:translate(-50%,-105%); }
+  .merchant-detail{
+    margin-top:16px; background:var(--navy-800); border:1px solid var(--mint-500); border-radius:16px; padding:16px;
+  }
+  .merchant-detail .md-top{ display:flex; justify-content:space-between; align-items:flex-start; }
+  .merchant-detail .md-name{ font-size:14px; font-weight:600; font-family:'Space Grotesk', sans-serif; }
+  .merchant-detail .md-dist{ font-size:11px; color:var(--mint-500); font-family:'IBM Plex Mono', monospace; }
+  .merchant-detail .md-methods{ font-size:11px; color:var(--ink-500); margin-top:8px; }
+  .merchant-list-item{
+    display:flex; justify-content:space-between; align-items:center;
+    padding:12px 0; border-bottom:1px solid #1c2b44; cursor:pointer;
+  }
+  .merchant-list-item:last-child{ border-bottom:none; }
+  .merchant-list-item.active .mv-name{ color:var(--mint-500); }
+  .mv-dist{ font-size:11px; color:var(--ink-500); font-family:'IBM Plex Mono', monospace; }
+
+  /* ---------- generic buttons ---------- */
+  .btn{
+    width:100%; padding:15px; border:none; border-radius:14px;
+    font-family:'Space Grotesk', sans-serif; font-weight:600; font-size:14px;
+    cursor:pointer; margin-top:14px;
+  }
+  .btn-primary{ background:var(--gold-500); color:var(--navy-950); }
+  .btn-primary:hover{ background:var(--gold-400); }
+  .btn-ghost{ background:transparent; border:1px solid #2a3d5c; color:var(--ink-300); }
+  .btn-primary:disabled{ background:#2a3d5c; color:var(--ink-500); cursor:not-allowed; }
+
+  .badge{
+    display:inline-block; font-family:'IBM Plex Mono', monospace; font-size:10px;
+    background:#1c2f4d; color:var(--mint-500); border-radius:6px; padding:3px 8px; margin-top:10px;
+  }
+
+  /* ---------- checklist side panel (signature element) ---------- */
+  .panel{
+    width:300px;
+    background:var(--navy-800);
+    border:1px solid #24395a;
+    border-radius:20px;
+    padding:26px;
+  }
+  .panel h3{ font-size:15px; }
+  .panel .sub{ font-size:12px; color:var(--ink-500); margin-top:6px; line-height:1.5; }
+  .check-item{
+    display:flex; gap:12px; align-items:flex-start;
+    margin-top:20px; padding-bottom:18px; border-bottom:1px solid #1c2b44;
+  }
+  .check-item:last-child{ border-bottom:none; }
+  .check-box{
+    flex-shrink:0; width:22px; height:22px; border-radius:6px;
+    border:1.5px solid #33486b; margin-top:1px;
+    display:flex; align-items:center; justify-content:center;
+    font-size:13px; color:transparent;
+    transition:all .25s ease;
+  }
+  .check-item.done .check-box{
+    background:var(--mint-500); border-color:var(--mint-500); color:var(--navy-950);
+  }
+  .check-text{ font-size:12.5px; color:var(--ink-300); line-height:1.5; }
+  .check-item.done .check-text{ color:var(--ink-050); }
+  .check-text b{ color:var(--gold-400); font-weight:600; }
+  .check-item.done .check-text b{ color:var(--mint-500); }
+
+  .metrics{
+    margin-top:22px; padding-top:18px; border-top:1px dashed #2a3d5c;
+  }
+  .metrics .m-title{ font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--ink-500); margin-bottom:10px; }
+  .metric-row{ display:flex; justify-content:space-between; font-size:12px; margin-top:8px; color:var(--ink-300); }
+  .metric-row span:last-child{ font-family:'IBM Plex Mono', monospace; color:var(--ink-050); }
+
+  @media (max-width:820px){
+    .stage{ flex-direction:column; align-items:center; }
+    .panel{ width:375px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <div class="phone-wrap">
+    <div class="phone-label">Cupo Pay — prototipo interactivo</div>
+    <div class="phone">
+      <div class="screen">
+        <div id="screen-inner" class="screen-inner"></div>
+        <div class="tabbar">
+          <div class="tab-btn active" id="tab-home" onclick="screenHome()"><span class="tab-icon">🏠</span><span class="tab-lbl">Inicio</span></div>
+          <div class="tab-btn" id="tab-pay" onclick="screenMethods()"><span class="tab-icon">💳</span><span class="tab-lbl">Pagar</span></div>
+          <div class="tab-btn" id="tab-agent" onclick="screenAssistant()"><span class="tab-icon">🤖</span><span class="tab-lbl">Asistente</span></div>
+          <div class="tab-btn" id="tab-cupo" onclick="screenPagarCupo()"><span class="tab-icon">🏦</span><span class="tab-lbl">Cupo</span></div>
+          <div class="tab-btn" id="tab-map" onclick="screenMap()"><span class="tab-icon">📍</span><span class="tab-lbl">Mapa</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h3>Guía para el prototipo</h3>
+    <div class="sub">Este panel se va marcando solo, a medida que interactúas con la app de la izquierda — así comprobamos en vivo que el prototipo cumple la guía.</div>
+
+    <div class="check-item done" id="chk-1">
+      <div class="check-box">✓</div>
+      <div class="check-text"><b>Representación tangible</b> — diferente a un documento: es una app funcional y navegable.</div>
+    </div>
+    <div class="check-item" id="chk-2">
+      <div class="check-box">✓</div>
+      <div class="check-text"><b>Funcionalidad central</b> — sirve para pagar usando el cupo de crédito por QR, Wallet, NFC o código.</div>
+    </div>
+    <div class="check-item" id="chk-3">
+      <div class="check-box">✓</div>
+      <div class="check-text"><b>Interacción con usuarios</b> — el usuario escanea, acerca el celular, elige billetera o ingresa un código.</div>
+    </div>
+    <div class="check-item done" id="chk-4">
+      <div class="check-box">✓</div>
+      <div class="check-text"><b>Diseñado para mejora rápida</b> — versión v0.1, pensada para ajustarse con lo que digan los usuarios de prueba.</div>
+    </div>
+    <div class="check-item" id="chk-5">
+      <div class="check-box">✓</div>
+      <div class="check-text"><b>Testeable con usuarios</b> — recopila datos cuantificados al final de cada pago (calificación y facilidad de uso).</div>
+    </div>
+
+    <div class="metrics">
+      <div class="m-title">Datos recopilados en esta sesión</div>
+      <div class="metric-row"><span>Pagos completados</span><span id="m-pagos">0</span></div>
+      <div class="metric-row"><span>Método más usado</span><span id="m-metodo">—</span></div>
+      <div class="metric-row"><span>Calificación promedio</span><span id="m-rating">—</span></div>
+      <div class="metric-row"><span>Facilidad de uso (1–10)</span><span id="m-facilidad">—</span></div>
+    </div>
+    <button class="btn btn-ghost" style="margin-top:18px;" onclick="screenLog()">Ver registro completo →</button>
+  </div>
+</div>
+
+<script>
+const state = {
+  cupoTotal: 6000000,
+  cupoDisponible: 3450000,
+  method: null,
+  merchant: null,
+  amount: 0,
+  codeDigits: [],
+  ratings: [],
+  eases: [],
+  methodCounts: {},
+  paid: 0,
+  movements: [
+    { name:'Café Alameda', cat:'Restaurante', icon:'☕', amount:18500, date:'Ayer, 8:14 a.m.', method:'—' },
+    { name:'Tienda Norte', cat:'Retail', icon:'🛍️', amount:96000, date:'Lun, 4:02 p.m.', method:'—' },
+    { name:'Estación Sur', cat:'Combustible', icon:'⛽', amount:60000, date:'Sáb, 11:40 a.m.', method:'—' },
+  ],
+  testLog: [],
+  chatMessages: [],
+};
+
+let splitEnabled = false;
+let cupoPortion = 0;
+let selectedMerchantIdx = null;
+
+const nearbyMerchants = [
+  { name:'Café Alameda', cat:'Restaurante', icon:'☕', dist:'120 m', x:30, y:38 },
+  { name:'Tienda Norte', cat:'Retail', icon:'🛍️', dist:'350 m', x:68, y:24 },
+  { name:'Estación Sur', cat:'Combustible', icon:'⛽', dist:'800 m', x:52, y:78 },
+  { name:'Farmacia Vital', cat:'Salud', icon:'💊', dist:'210 m', x:82, y:58 },
+  { name:'Panadería Luna', cat:'Panadería', icon:'🥐', dist:'95 m', x:14, y:66 },
+  { name:'Ferretería Central', cat:'Hogar', icon:'🔧', dist:'430 m', x:44, y:12 },
+];
+
+const merchants = [
+  { name: 'Café Alameda', cat: 'Restaurante', icon:'☕' },
+  { name: 'Tienda Norte', cat: 'Retail', icon:'🛍️' },
+  { name: 'Estación Sur', cat: 'Combustible', icon:'⛽' },
+  { name: 'Farmacia Vital', cat: 'Salud', icon:'💊' },
+];
+
+function fmt(n){ return '$' + Math.round(n).toLocaleString('es-CO'); }
+
+function markDone(id){ document.getElementById(id).classList.add('done'); }
+
+function setTab(id){
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  const el = document.getElementById(id);
+  if(el) el.classList.add('active');
+}
+
+function updateMetrics(){
+  document.getElementById('m-pagos').textContent = state.paid;
+  const methods = Object.entries(state.methodCounts);
+  document.getElementById('m-metodo').textContent = methods.length
+    ? methods.sort((a,b)=>b[1]-a[1])[0][0] : '—';
+  document.getElementById('m-rating').textContent = state.ratings.length
+    ? (state.ratings.reduce((a,b)=>a+b,0)/state.ratings.length).toFixed(1) + ' / 5' : '—';
+  document.getElementById('m-facilidad').textContent = state.eases.length
+    ? (state.eases.reduce((a,b)=>a+b,0)/state.eases.length).toFixed(1) : '—';
+}
+
+function render(html){
+  const el = document.getElementById('screen-inner');
+  el.style.animation = 'none';
+  el.offsetHeight;
+  el.style.animation = null;
+  el.innerHTML = html;
+}
+
+function backRow(label, target){
+  return `<div class="back-row" onclick="${target}"><span class="arrow">←</span><span class="txt">${label}</span></div>`;
+}
+
+/* ---------------- HOME ---------------- */
+function screenHome(){
+  markDone('chk-1');
+  setTab('tab-home');
+  const pct = (state.cupoDisponible/state.cupoTotal*100).toFixed(0);
+  const movementsHtml = state.movements.map(m => `
+    <div class="movement">
+      <div class="mv-left">
+        <div class="mv-icon">${m.icon}</div>
+        <div>
+          <div class="mv-name">${m.name}</div>
+          <div class="mv-date">${m.date}${m.method && m.method !== '—' ? ' · ' + m.method : ''}</div>
+        </div>
+      </div>
+      <div class="mv-amount ${m.type === 'abono' ? 'positive' : ''}">${m.type === 'abono' ? '+' : '-'}${fmt(m.amount)}</div>
+    </div>
+  `).join('');
+
+  render(`
+    <div style="display:flex; justify-content:space-between; align-items:flex-start;">
+      <div>
+        <p class="eyebrow">Hola de nuevo</p>
+        <h1 class="greeting">¿Qué vas a pagar hoy?</h1>
+      </div>
+      <div class="log-link" onclick="screenLog()" title="Ver registro de pruebas">📊</div>
+    </div>
+    <div class="cupo-card">
+      <div class="cupo-label">Cupo de crédito disponible</div>
+      <div class="cupo-amount">${fmt(state.cupoDisponible)}</div>
+      <div class="cupo-bar"><div class="cupo-bar-fill" style="width:${pct}%"></div></div>
+      <div class="cupo-sub">${pct}% disponible de ${fmt(state.cupoTotal)}</div>
+    </div>
+    <button class="pay-cta" onclick="screenMethods()">Pagar con mi cupo →</button>
+
+    <div class="section-title"><span>Movimientos recientes</span><span class="see-log" onclick="screenLog()">Ver registro →</span></div>
+    ${movementsHtml}
+  `);
+}
+
+/* ---------------- METHOD SELECTION ---------------- */
+function screenMethods(){
+  setTab('tab-pay');
+  render(`
+    ${backRow('Inicio', 'screenHome()')}
+    <h2>Elige cómo pagar</h2>
+    <p class="eyebrow" style="margin-top:6px;">Todos usan tu cupo de crédito</p>
+    <div class="method-grid">
+      <div class="method-card" onclick="screenQR()"><span class="method-icon">▦</span><div class="method-name">Código QR</div><div class="method-desc">Escanea el QR del negocio</div></div>
+      <div class="method-card" onclick="screenNFC()"><span class="method-icon">📶</span><div class="method-name">NFC</div><div class="method-desc">Acerca tu celular al datáfono</div></div>
+      <div class="method-card" onclick="screenWallet()"><span class="method-icon">👛</span><div class="method-name">Wallet</div><div class="method-desc">Usa una billetera guardada</div></div>
+      <div class="method-card" onclick="screenCode()"><span class="method-icon">#️⃣</span><div class="method-name">Código</div><div class="method-desc">Ingresa el código del comercio</div></div>
+    </div>
+  `);
+}
+
+/* ---------------- QR ---------------- */
+function screenQR(){
+  render(`
+    ${backRow('Métodos de pago', 'screenMethods()')}
+    <h2>Escanear QR</h2>
+    <p class="eyebrow" style="margin-top:6px;">Apunta la cámara al código del comercio</p>
+    <div class="scan-box">
+      <div class="scan-grid">
+        <div class="scan-corner tl"></div><div class="scan-corner tr"></div>
+        <div class="scan-corner bl"></div><div class="scan-corner br"></div>
+        <div class="scan-line"></div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="captureInteraction('QR')">Simular escaneo exitoso</button>
+  `);
+}
+
+/* ---------------- NFC ---------------- */
+function screenNFC(){
+  render(`
+    ${backRow('Métodos de pago', 'screenMethods()')}
+    <h2>Pago por NFC</h2>
+    <p class="eyebrow" style="margin-top:6px;">Acerca tu celular al datáfono</p>
+    <div class="nfc-zone">
+      <div class="nfc-rings">
+        <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+        <div class="nfc-core">📱</div>
+      </div>
+      <button class="btn btn-primary" style="margin-top:0;" onclick="captureInteraction('NFC')">Simular acercamiento</button>
+    </div>
+  `);
+}
+
+/* ---------------- WALLET ---------------- */
+let selectedWallet = null;
+function screenWallet(){
+  selectedWallet = null;
+  render(`
+    ${backRow('Métodos de pago', 'screenMethods()')}
+    <h2>Elige una billetera</h2>
+    <p class="eyebrow" style="margin-top:6px;">Vinculadas a tu cupo de crédito</p>
+    <div class="wallet-item" id="w0" onclick="pickWallet(0,this)"><div class="wallet-logo" style="background:#2b3a2f;">🟢</div><div><div class="wallet-name">Nequi</div><div class="wallet-sub">•• 4821</div></div></div>
+    <div class="wallet-item" id="w1" onclick="pickWallet(1,this)"><div class="wallet-logo" style="background:#2a2f4a;">🔵</div><div><div class="wallet-name">Daviplata</div><div class="wallet-sub">•• 1190</div></div></div>
+    <div class="wallet-item" id="w2" onclick="pickWallet(2,this)"><div class="wallet-logo" style="background:#3a2f28;">⚪</div><div><div class="wallet-name">Google Wallet</div><div class="wallet-sub">•• 7742</div></div></div>
+    <button class="btn btn-primary" id="wallet-cta" disabled onclick="captureInteraction('Wallet')">Usar esta billetera</button>
+  `);
+}
+function pickWallet(i, el){
+  document.querySelectorAll('.wallet-item').forEach(w=>w.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedWallet = i;
+  document.getElementById('wallet-cta').disabled = false;
+}
+
+/* ---------------- CODE ---------------- */
+function screenCode(){
+  state.codeDigits = [];
+  renderCode();
+}
+function renderCode(){
+  const digits = [0,1,2,3,4,5].map(i=>{
+    const has = state.codeDigits[i] !== undefined;
+    return `<div class="code-digit ${has?'filled':''}">${has?state.codeDigits[i]:''}</div>`;
+  }).join('');
+  const keys = [1,2,3,4,5,6,7,8,9];
+  render(`
+    ${backRow('Métodos de pago', 'screenMethods()')}
+    <h2>Ingresa el código</h2>
+    <p class="eyebrow" style="margin-top:6px;">Código de 6 dígitos del comercio</p>
+    <div class="code-display">${digits}</div>
+    <div class="keypad">
+      ${keys.map(k=>`<div class="key" onclick="pressKey('${k}')">${k}</div>`).join('')}
+      <div class="key action" onclick="pressKey('back')">Borrar</div>
+      <div class="key" onclick="pressKey('0')">0</div>
+      <div class="key action" onclick="submitCode()">Listo</div>
+    </div>
+  `);
+}
+function pressKey(k){
+  if(k==='back'){ state.codeDigits.pop(); }
+  else if(state.codeDigits.length < 6){ state.codeDigits.push(k); }
+  renderCode();
+}
+function submitCode(){
+  if(state.codeDigits.length === 6){ captureInteraction('Código'); }
+}
+
+/* ---------------- shared: after interaction -> confirm ---------------- */
+function captureInteraction(method){
+  markDone('chk-2');
+  markDone('chk-3');
+  state.method = method;
+  state.methodCounts[method] = (state.methodCounts[method]||0) + 1;
+  state.merchant = merchants[Math.floor(Math.random()*merchants.length)];
+  state.amount = Math.floor((Math.random()*120000 + 15000)/500)*500;
+  splitEnabled = false;
+  cupoPortion = state.amount;
+  screenConfirm();
+}
+
+function screenConfirm(){
+  setTab('tab-pay');
+  const resto = state.amount - cupoPortion;
+  render(`
+    ${backRow('Cambiar método', 'screenMethods()')}
+    <p class="eyebrow">Confirmar pago · ${state.method}</p>
+    <div class="merchant-card">
+      <div class="merchant-name">${state.merchant.icon} ${state.merchant.name}</div>
+      <div class="merchant-cat">${state.merchant.cat}</div>
+      <div class="amount-input-wrap">
+        <input class="amount-input mono" id="amount-field" value="${fmt(state.amount)}" oninput="editAmount(this)">
+        <div class="amount-label">Monto total de la compra</div>
+      </div>
+    </div>
+
+    <div class="split-row" onclick="toggleSplit()">
+      <div>
+        <div class="lbl">Dividir el pago</div>
+        <div class="sub">Efectivo, otro cliente u otra tarjeta + tu cupo</div>
+      </div>
+      <div class="toggle ${splitEnabled?'on':''}"></div>
+    </div>
+
+    ${splitEnabled ? `
+      <div class="split-fields">
+        <div class="split-field">
+          <div class="f-lbl">Pagas con tu cupo</div>
+          <input id="cupo-portion-field" value="${fmt(cupoPortion)}" oninput="editCupoPortion(this)">
+        </div>
+        <div class="split-field">
+          <div class="f-lbl">Resto (efectivo / otro cliente / otro medio)</div>
+          <div class="readonly-amt" id="resto-amount">${fmt(resto)}</div>
+        </div>
+      </div>
+      <div class="split-hint">El comercio cobra ${fmt(resto)} por fuera de la app. Solo ${fmt(cupoPortion)} se descuenta de tu cupo.</div>
+    ` : `
+      <div class="split-hint">Todo el monto (${fmt(state.amount)}) se paga con tu cupo disponible: ${fmt(state.cupoDisponible)}.</div>
+    `}
+
+    <button class="btn btn-primary" onclick="confirmPay()">Confirmar pago</button>
+    <button class="btn btn-ghost" onclick="screenMethods()">Cancelar</button>
+  `);
+}
+
+function toggleSplit(){
+  splitEnabled = !splitEnabled;
+  cupoPortion = splitEnabled ? Math.round((state.amount/2)/500)*500 : state.amount;
+  screenConfirm();
+}
+
+function editAmount(el){
+  const raw = el.value.replace(/[^0-9]/g,'');
+  state.amount = Number(raw||0);
+  if(!splitEnabled || cupoPortion > state.amount){ cupoPortion = splitEnabled ? Math.min(cupoPortion, state.amount) : state.amount; }
+  updateSplitDisplays();
+}
+
+function editCupoPortion(el){
+  let raw = el.value.replace(/[^0-9]/g,'');
+  let val = Number(raw||0);
+  if(val > state.amount) val = state.amount;
+  cupoPortion = val;
+  updateSplitDisplays();
+}
+
+function updateSplitDisplays(){
+  const resto = document.getElementById('resto-amount');
+  if(resto) resto.textContent = fmt(state.amount - cupoPortion);
+}
+
+function confirmPay(){
+  const payWithCupo = splitEnabled ? cupoPortion : state.amount;
+  if(payWithCupo <= 0){ alert('Ingresa un monto válido para pagar con tu cupo.'); return; }
+  if(payWithCupo > state.cupoDisponible){ alert('El monto con cupo supera tu cupo disponible.'); return; }
+
+  state.cupoDisponible -= payWithCupo;
+  state.paid += 1;
+  state.lastCupoPortion = payWithCupo;
+  state.lastSplit = splitEnabled;
+
+  const now = new Date();
+  state.lastPaymentTime = now;
+  state.movements.unshift({
+    name: state.merchant.name,
+    cat: state.merchant.cat,
+    icon: state.merchant.icon,
+    amount: payWithCupo,
+    date: 'Hoy, ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'}),
+    method: state.method + (splitEnabled ? ' · dividido' : ''),
+    type: 'compra',
+  });
+
+  screenSuccess();
+}
+
+/* ---------------- SUCCESS ---------------- */
+function screenSuccess(){
+  const now = new Date();
+  const time = now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'});
+  const resto = state.amount - state.lastCupoPortion;
+  render(`
+    <div class="success-wrap">
+      <div class="check-circle"><div class="check-inner">✓</div></div>
+      <div class="eyebrow">Pago realizado</div>
+      <div class="success-amount">${fmt(state.lastCupoPortion)}</div>
+      <div class="success-detail">${state.merchant.name} · vía ${state.method}${state.lastSplit ? ' · pago dividido' : ''}</div>
+      <div class="badge">Cupo restante: ${fmt(state.cupoDisponible)}</div>
+      <div class="receipt">
+        <div class="receipt-row"><span>Comercio</span><span>${state.merchant.name}</span></div>
+        <div class="receipt-row"><span>Método</span><span>${state.method}</span></div>
+        <div class="receipt-row"><span>Hora</span><span>${time}</span></div>
+        ${state.lastSplit ? `
+          <div class="receipt-row"><span>Total de la compra</span><span>${fmt(state.amount)}</span></div>
+          <div class="receipt-row"><span>Pagado con cupo</span><span>${fmt(state.lastCupoPortion)}</span></div>
+          <div class="receipt-row"><span>Resto (otro medio)</span><span>${fmt(resto)}</span></div>
+        ` : `
+          <div class="receipt-row"><span>Fuente de pago</span><span>Cupo de crédito</span></div>
+        `}
+      </div>
+      <button class="btn btn-primary" style="margin-top:26px;" onclick="screenFeedback()">Continuar</button>
+    </div>
+  `);
+}
+
+/* ---------------- FEEDBACK (quantified testing data) ---------------- */
+let tempRating = 0;
+function screenFeedback(){
+  tempRating = 0;
+  render(`
+    <p class="eyebrow">Antes de terminar</p>
+    <h2>Cuéntanos cómo te fue</h2>
+    <p style="font-size:12px; color:var(--ink-500); margin-top:10px;">Esto nos ayuda a mejorar el prototipo con datos reales de usuarios.</p>
+    <div class="stars" id="stars">
+      ${[1,2,3,4,5].map(i=>`<span class="star" data-i="${i}" onclick="setRating(${i})">★</span>`).join('')}
+    </div>
+    <div class="slider-wrap">
+      <div style="font-size:12px; color:var(--ink-300); margin-bottom:8px;">¿Qué tan fácil fue pagar? <b id="ease-val" class="mono" style="color:var(--gold-400)">5</b></div>
+      <input type="range" min="1" max="10" value="5" id="ease-slider" oninput="document.getElementById('ease-val').textContent=this.value">
+      <div class="slider-labels"><span>Difícil</span><span>Muy fácil</span></div>
+    </div>
+    <button class="btn btn-primary" onclick="submitFeedback()">Enviar y volver al inicio</button>
+  `);
+}
+function setRating(i){
+  tempRating = i;
+  document.querySelectorAll('#stars .star').forEach(s=>{
+    s.classList.toggle('active', Number(s.dataset.i) <= i);
+  });
+}
+function submitFeedback(){
+  if(tempRating === 0){ alert('Selecciona una calificación con las estrellas.'); return; }
+  const ease = Number(document.getElementById('ease-slider').value);
+  state.ratings.push(tempRating);
+  state.eases.push(ease);
+
+  state.testLog.unshift({
+    n: state.testLog.length + 1,
+    merchant: state.merchant.name,
+    icon: state.merchant.icon,
+    method: state.method,
+    amount: state.lastCupoPortion,
+    split: state.lastSplit,
+    rating: tempRating,
+    ease: ease,
+    time: state.lastPaymentTime || new Date(),
+  });
+
+  markDone('chk-5');
+  updateMetrics();
+  screenHome();
+}
+
+/* ---------------- INTERACTION LOG (testable results) ---------------- */
+function screenLog(){
+  const n = state.testLog.length;
+  const avgRating = n ? (state.testLog.reduce((a,r)=>a+r.rating,0)/n).toFixed(1) : '—';
+  const avgEase = n ? (state.testLog.reduce((a,r)=>a+r.ease,0)/n).toFixed(1) : '—';
+  const totalPaid = state.movements.reduce((a,m)=>a+m.amount,0);
+  const topMethod = Object.entries(state.methodCounts).sort((a,b)=>b[1]-a[1])[0];
+
+  const recordsHtml = n ? state.testLog.map(r => `
+    <div class="log-record">
+      <div class="log-record-top">
+        <div>
+          <div class="log-record-name">${r.icon} ${r.merchant}</div>
+          <div class="log-record-meta">Prueba #${r.n} · ${r.method}${r.split ? ' · dividido' : ''} · ${r.time.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'})}</div>
+        </div>
+        <div class="log-record-amount">${fmt(r.amount)}</div>
+      </div>
+      <div class="log-record-bottom">
+        <div class="log-stars">${'★'.repeat(r.rating)}${'☆'.repeat(5-r.rating)}</div>
+        <div class="log-ease">Facilidad: ${r.ease}/10</div>
+      </div>
+    </div>
+  `).join('') : `<div class="log-empty">Todavía no hay pruebas completadas.<br>Haz un pago y responde la encuesta para ver los resultados aquí.</div>`;
+
+  render(`
+    ${backRow('Inicio', 'screenHome()')}
+    <h2>Registro de interacción</h2>
+    <p class="eyebrow" style="margin-top:6px;">Resultado testeable con usuarios</p>
+    <div class="log-summary">
+      <div class="log-stat"><div class="val">${n}</div><div class="lbl">Pruebas completadas</div></div>
+      <div class="log-stat"><div class="val">${avgRating}${n?' / 5':''}</div><div class="lbl">Calificación promedio</div></div>
+      <div class="log-stat"><div class="val">${avgEase}${n?'/10':''}</div><div class="lbl">Facilidad de uso promedio</div></div>
+      <div class="log-stat"><div class="val">${topMethod ? topMethod[0] : '—'}</div><div class="lbl">Método más usado</div></div>
+    </div>
+    <div class="log-stat" style="margin-top:10px;">
+      <div class="val" style="font-size:16px;">${fmt(totalPaid)}</div>
+      <div class="lbl">Total pagado desde el cupo (incl. movimientos previos)</div>
+    </div>
+    <div class="section-title" style="margin-top:26px;"><span>Detalle por prueba</span></div>
+    ${recordsHtml}
+  `);
+}
+
+/* ---------------- AI ASSISTANT ---------------- */
+function screenAssistant(){
+  setTab('tab-agent');
+  if(state.chatMessages.length === 0){
+    state.chatMessages.push({ role:'agent', text:`Hola 👋 Soy tu asistente de Cupo Pay. Tienes ${fmt(state.cupoDisponible)} disponibles. ¿En qué te ayudo?` });
+  }
+  renderChat();
+}
+
+function renderChat(){
+  const msgsHtml = state.chatMessages.map(m => `
+    <div class="chat-msg ${m.role}"><div class="bubble">${m.text}</div></div>
+  `).join('');
+  render(`
+    ${backRow('Inicio', 'screenHome()')}
+    <h2>Asistente</h2>
+    <p class="eyebrow" style="margin-top:6px;">Pregúntale sobre tu cupo, pagos o comercios</p>
+    <div id="chat-log">${msgsHtml}</div>
+    <div class="chips">
+      <div class="chip" onclick="sendChat('¿Cuánto cupo me queda?')">¿Cuánto cupo me queda?</div>
+      <div class="chip" onclick="sendChat('¿Cómo divido un pago?')">¿Cómo divido un pago?</div>
+      <div class="chip" onclick="sendChat('¿Dónde puedo pagar cerca?')">¿Dónde pago cerca?</div>
+      <div class="chip" onclick="sendChat('¿Cómo pago mi cupo usado?')">Pagar mi cupo usado</div>
+    </div>
+    <div class="chat-input-row">
+      <input id="chat-input" placeholder="Escribe tu pregunta..." onkeydown="if(event.key==='Enter')sendChat()">
+      <div class="chat-send" onclick="sendChat()">➤</div>
+    </div>
+  `);
+  const inner = document.getElementById('screen-inner');
+  inner.scrollTop = inner.scrollHeight;
+}
+
+function sendChat(preset){
+  const inputEl = document.getElementById('chat-input');
+  const text = preset || (inputEl ? inputEl.value.trim() : '');
+  if(!text) return;
+  state.chatMessages.push({ role:'user', text });
+  renderChat();
+  setTimeout(()=>{
+    state.chatMessages.push({ role:'agent', text: generateAgentReply(text) });
+    renderChat();
+  }, 450);
+}
+
+function generateAgentReply(text){
+  const t = text.toLowerCase();
+  const used = state.cupoTotal - state.cupoDisponible;
+  if(t.includes('cupo') && (t.includes('queda') || t.includes('disponible'))){
+    return `Te quedan ${fmt(state.cupoDisponible)} disponibles de un cupo total de ${fmt(state.cupoTotal)}.`;
+  }
+  if(t.includes('divid')){
+    return `Claro: en la pantalla de confirmación de pago activa "Dividir el pago". Ahí defines cuánto pagas con tu cupo y el resto queda para efectivo, otro cliente u otro medio.`;
+  }
+  if(t.includes('cerca') || t.includes('mapa') || t.includes('dónde') || t.includes('donde')){
+    return `Tienes ${nearbyMerchants.length} comercios cerca que aceptan tu cupo. El más cercano es ${nearbyMerchants[0].name} a ${nearbyMerchants[0].dist}. Puedes verlos todos en la pestaña "Mapa".`;
+  }
+  if(t.includes('pagar mi cupo') || t.includes('cupo usado') || t.includes('abono') || t.includes('saldo')){
+    return `Tienes ${fmt(used)} usados de tu cupo. Ve a la pestaña "Cupo" para hacer un abono desde tu cuenta y liberar ese monto.`;
+  }
+  if(t.includes('último') || t.includes('ultimo') || t.includes('reciente')){
+    const last = state.movements[0];
+    return last ? `Tu movimiento más reciente fue ${last.name} por ${fmt(last.amount)} (${last.date}).` : `Todavía no tienes movimientos registrados.`;
+  }
+  if(t.includes('hola') || t.includes('gracias')){
+    return `¡Con gusto! Puedo ayudarte con tu cupo, pagos divididos, comercios cercanos o abonos.`;
+  }
+  return `Puedo ayudarte con tu cupo disponible, pagos divididos, comercios cercanos en el mapa o abonar tu saldo. ¿Sobre cuál quieres saber más?`;
+}
+
+/* ---------------- PAGAR CUPO (repayment) ---------------- */
+function screenPagarCupo(paid){
+  setTab('tab-cupo');
+  const saldo = state.cupoTotal - state.cupoDisponible;
+  if(paid){
+    render(`
+      ${backRow('Inicio', 'screenHome()')}
+      <div class="success-wrap">
+        <div class="check-circle"><div class="check-inner">✓</div></div>
+        <div class="eyebrow">Abono registrado</div>
+        <div class="success-amount">${fmt(paid)}</div>
+        <div class="success-detail">Tu nuevo cupo disponible es ${fmt(state.cupoDisponible)}</div>
+        <button class="btn btn-primary" style="margin-top:26px;" onclick="screenHome()">Volver a inicio</button>
+      </div>
+    `);
+    return;
+  }
+  render(`
+    ${backRow('Inicio', 'screenHome()')}
+    <h2>Pagar mi cupo</h2>
+    <p class="eyebrow" style="margin-top:6px;">Abona a los créditos ya generados</p>
+    <div class="saldo-card">
+      <div class="cupo-label">Saldo usado por pagar</div>
+      <div class="saldo-amount">${fmt(saldo)}</div>
+      <div class="saldo-due">Fecha límite de pago: 25 de julio</div>
+    </div>
+    <div class="amount-input-wrap" style="margin-top:20px;">
+      <input class="amount-input mono" id="repay-field" value="${fmt(saldo)}" oninput="editRepay(this)">
+      <div class="amount-label">Monto a abonar</div>
+    </div>
+    <div class="quick-chips">
+      <div class="quick-chip" onclick="setRepay(${Math.round(saldo*0.1/500)*500})">Pago mínimo (10%)</div>
+      <div class="quick-chip" onclick="setRepay(${saldo})">Pago total</div>
+    </div>
+    <div class="source-row">
+      <div class="wallet-logo" style="background:#28304a;">🏦</div>
+      <div>
+        <div class="wallet-name">Cuenta de ahorros</div>
+        <div class="wallet-sub">•• 2201 · fondos disponibles</div>
+      </div>
+    </div>
+    <button class="btn btn-primary" onclick="paySaldo(${saldo})">Pagar cupo</button>
+  `);
+}
+let repayAmount = 0;
+function editRepay(el){
+  const raw = el.value.replace(/[^0-9]/g,'');
+  repayAmount = Number(raw||0);
+}
+function setRepay(v){
+  repayAmount = v;
+  document.getElementById('repay-field').value = fmt(v);
+}
+function paySaldo(saldo){
+  const amount = repayAmount || saldo;
+  if(amount <= 0){ alert('Ingresa un monto válido.'); return; }
+  if(amount > saldo){ alert('El abono no puede superar el saldo usado.'); return; }
+  state.cupoDisponible = Math.min(state.cupoTotal, state.cupoDisponible + amount);
+  const now = new Date();
+  state.movements.unshift({
+    name:'Abono a tu cupo', cat:'Pago de cupo', icon:'💰', amount:amount,
+    date:'Hoy, ' + now.toLocaleTimeString('es-CO', {hour:'2-digit', minute:'2-digit'}),
+    method:'Cuenta de ahorros', type:'abono',
+  });
+  screenPagarCupo(amount);
+}
+
+/* ---------------- MAP / GEOREFERENCE ---------------- */
+function screenMap(){
+  setTab('tab-map');
+  const pinsHtml = nearbyMerchants.map((m,i) => `
+    <div class="pin ${selectedMerchantIdx===i?'active':''}" style="left:${m.x}%; top:${m.y}%;" onclick="selectPin(${i})"><span>${m.icon}</span></div>
+  `).join('');
+  const listHtml = nearbyMerchants.map((m,i) => `
+    <div class="merchant-list-item ${selectedMerchantIdx===i?'active':''}" onclick="selectPin(${i})">
+      <div class="mv-left"><div class="mv-icon">${m.icon}</div><div><div class="mv-name">${m.name}</div><div class="mv-date">${m.cat}</div></div></div>
+      <div class="mv-dist">${m.dist}</div>
+    </div>
+  `).join('');
+  const sel = selectedMerchantIdx !== null ? nearbyMerchants[selectedMerchantIdx] : null;
+  render(`
+    ${backRow('Inicio', 'screenHome()')}
+    <h2>Comercios cerca de ti</h2>
+    <p class="eyebrow" style="margin-top:6px;">Aceptan pago con tu cupo</p>
+    <div class="map-box">
+      <div class="me-dot"></div>
+      ${pinsHtml}
+    </div>
+    ${sel ? `
+      <div class="merchant-detail">
+        <div class="md-top">
+          <div><div class="md-name">${sel.icon} ${sel.name}</div><div class="md-dist">${sel.dist} · ${sel.cat}</div></div>
+        </div>
+        <div class="md-methods">Acepta tu cupo por: QR · NFC · Wallet · Código</div>
+      </div>
+    ` : ''}
+    <div class="section-title" style="margin-top:22px;"><span>Todos los comercios (${nearbyMerchants.length})</span></div>
+    ${listHtml}
+  `);
+}
+function selectPin(i){
+  selectedMerchantIdx = (selectedMerchantIdx === i) ? null : i;
+  screenMap();
+}
+
+/* init */
+updateMetrics();
+screenHome();
+</script>
+</body>
+</html>
